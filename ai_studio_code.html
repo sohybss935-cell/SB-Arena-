@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>SB Arena — تسجيل البطولات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Chakra+Petch:wght@600;700&display=swap" />
+  <style>
+    :root {
+      --bg: #0b0809; --surface: #151012; --surface-2: #1d1518; --line: #2e2024;
+      --fg: #f3efef; --muted: #a99b9e; --red: #e5232f; --silver: #d2d6db;
+      --ok: #3ecf8e; --wa: #1faa59; --warn: #ffcf6b; --err: #ff6b74;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font-family: "Cairo", system-ui, sans-serif; line-height: 1.65;
+    }
+    [hidden] { display: none !important; }
+    .font-display { font-family: "Chakra Petch", "Cairo", sans-serif; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 16px 56px; }
+    header {
+      border-bottom: 1px solid var(--line); background: rgba(11,8,9,.95);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .nav {
+      max-width: 960px; margin: 0 auto; padding: 0 16px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--fg); text-decoration: none; }
+    .brand img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); }
+    .nav-links { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 600; }
+    .nav-links button, .nav-links a {
+      background: none; border: 0; color: var(--muted); font: inherit; cursor: pointer; text-decoration: none;
+    }
+    .nav-links button:hover, .nav-links a:hover { color: var(--fg); }
+    .btn {
+      font: inherit; font-weight: 700; font-size: 15px; border: 0; border-radius: 10px;
+      padding: 11px 20px; min-height: 44px; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-primary:hover { background: #f23541; }
+    .btn-ghost { background: transparent; color: var(--fg); border: 1px solid var(--line); }
+    .btn-wa { background: var(--wa); color: #fff; }
+    .hero {
+      display: grid; grid-template-columns: 1.2fr .9fr; gap: 28px; align-items: center; padding: 36px 0 24px;
+    }
+    .hero h1 { margin: 0; font-size: clamp(28px, 5vw, 44px); font-weight: 800; line-height: 1.2; }
+    .hero h1 span { color: var(--red); }
+    .hero p.lead { color: var(--muted); margin: 14px 0 22px; max-width: 42ch; }
+    .logo-box {
+      border-radius: 18px; overflow: hidden; border: 1px solid var(--line);
+      aspect-ratio: 1; box-shadow: 0 0 60px rgba(229,35,47,.18);
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .games { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+    .game-btn {
+      text-align: right; background: var(--surface); border: 2px solid var(--line);
+      border-radius: 16px; overflow: hidden; padding: 0; color: var(--fg); cursor: pointer;
+    }
+    .game-btn[aria-checked="true"] { border-color: var(--red); transform: translateY(-2px); }
+    .game-btn:disabled { opacity: .55; cursor: not-allowed; }
+    .game-img { position: relative; aspect-ratio: 1; background: var(--surface-2); }
+    .game-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .game-btn:disabled img { filter: grayscale(1); }
+    .locked {
+      position: absolute; inset: 0; background: rgba(0,0,0,.6);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 12px; font-weight: 700;
+    }
+    .game-meta { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+      padding: 22px; margin-top: 24px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    label { font-size: 14px; font-weight: 700; display: block; margin-bottom: 6px; }
+    input[type=text], input[type=tel], input[type=url] {
+      width: 100%; min-height: 46px; padding: 10px 14px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--line); color: var(--fg); font: inherit;
+    }
+    .err { color: var(--err); font-size: 13px; margin-top: 4px; }
+    .ok-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+    .summary {
+      background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+      padding: 16px; display: grid; grid-template-columns: auto 1fr; gap: 8px 18px; font-size: 14px;
+    }
+    .summary dt { color: var(--muted); }
+    .summary dd { margin: 0; font-weight: 700; }
+    .card-item {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; cursor: pointer;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      max-width: 500px; width: 100%; background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px;
+    }
+    @media (max-width: 680px) {
+      .hero, .row2, .games { grid-template-columns: 1fr; }
+      .hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="#top" class="brand">
+        <img src="logo.jpg" alt="SB Arena" />
+        <span class="font-display">SB ARENA</span>
+      </a>
+      <div class="nav-links">
+        <a href="#games" class="hide-sm">الألعاب</a>
+        <a href="#register" class="hide-sm">التسجيل</a>
+        <button type="button" id="toggleAdminBtn">لوحة المنظمين</button>
+        <a href="#register" class="btn btn-primary" style="min-height:38px;padding:6px 14px;font-size:13px;">سجل دابا</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- PUBLIC VIEW -->
+    <div id="publicView">
+      <section id="top" class="hero">
+        <div>
+          <p style="color:var(--ok);font-weight:700;font-size:14px;margin:0 0 10px;">التسجيل مفتوح · المشاركة مجانية 100%</p>
+          <h1>بطولات <span>SB Arena</span><br>سجل واحجز بلاصتك</h1>
+          <p class="lead">اختار Free Fire أو PES / eFootball (ماينكرافت متوقفة حالياً). من بعد التسجيل دخل لقناة الواتساب باش تشوف راسك فالقرعة.</p>
+          <a href="#register" class="btn btn-primary">سجل دابا واحجز بلاصتك</a>
+        </div>
+        <div class="logo-box"><img src="logo.jpg" alt="شعار SB Arena" /></div>
+      </section>
+
+      <section id="games" style="margin-top:24px;">
+        <h2>1. اختار لعبة وحدة للمشاركة</h2>
+        <div class="games" role="radiogroup">
+          <button type="button" class="game-btn" data-game="freefire" aria-checked="true">
+            <div class="game-img"><img src="freefire.jpg" alt="Free Fire" /></div>
+            <div class="game-meta">
+              <strong class="font-display">Free Fire</strong>
+              <small style="color:var(--muted)" class="state-txt">✓ مختارة</small>
+            </div>
+          </button>
+          <button type="button" class="game-btn" data-game="pes" aria-checked="false">
+            <div class="game-img"><img src="pes.jpg" alt="PES" /></div>
+            <div class="game-meta">
+              <strong class="font-display">PES / eFootball</strong>
+              <small style="color:var(--muted)" class="state-txt">اختار</small>
+            </div>
+          </button>
+          <button type="button" class="game-btn" data-game="minecraft" disabled>
+            <div class="game-img">
+              <img src="minecraft.jpg" alt="Minecraft" />
+              <div class="locked"><span>متوقفة حالياً</span><small>ما كاين حتى سيرفر دابا</small></div>
+            </div>
+            <div class="game-meta">
+              <strong class="font-display">Minecraft</strong>
+              <small style="color:var(--muted)">غير متاحة</small>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <section id="register" style="margin-top:32px;">
+        <h2>2. معلومات اللاعب والتسجيل</h2>
+        <form id="regForm" class="panel" novalidate>
+          <div class="row2">
+            <div><label for="fullName">السمية أو اللقب *</label><input id="fullName" type="text" maxlength="60" placeholder="مثال: أيوب بنعلي" /></div>
+            <div><label for="phone">رقم الواتساب *</label><input id="phone" type="tel" dir="ltr" maxlength="20" placeholder="06 12 34 56 78" /></div>
+            <div><label for="city">المدينة (اختياري)</label><input id="city" type="text" maxlength="40" /></div>
+            <div><label for="teamName">الفريق / الكلان (اختياري)</label><input id="teamName" type="text" maxlength="50" /></div>
+          </div>
+          <div id="ffFields" class="row2">
+            <div><label for="freeFireId">ID ديال Free Fire *</label><input id="freeFireId" type="text" dir="ltr" maxlength="30" placeholder="2458193042" /></div>
+            <div><label for="freeFireName">الاسم فاللعبة (اختياري)</label><input id="freeFireName" type="text" maxlength="40" /></div>
+          </div>
+          <div id="pesFields" hidden>
+            <label for="pesId">Konami ID أو اسم الحساب فـ PES *</label>
+            <input id="pesId" type="text" maxlength="40" />
+          </div>
+          <div>
+            <label style="font-weight:400;display:flex;gap:8px;align-items:center;"><input type="checkbox" id="accRules" /> كنوافق على قوانين البطولة واللعب النظيف</label>
+            <label style="font-weight:400;display:flex;gap:8px;align-items:center;"><input type="checkbox" id="accWa" /> كنأكد بلي رقم الواتساب خدام وصحيح</label>
+          </div>
+          <div id="formErr" class="err"></div>
+          <button type="submit" id="submitBtn" class="btn btn-primary">سجل وخذ التذكرة ديالك</button>
+        </form>
+
+        <div id="confirmBox" class="panel" hidden>
+          <div class="ok-box">
+            <h3 style="color:var(--ok);margin:0 0 8px;">حظ موفق! 🔥🏆 نتمنى تكون من الفائزين فـ SB Arena! 🎯✨</h3>
+            <p style="margin:0 0 14px;">وصلاتنا المعلومات ديالك بنجاح ✅ دابا دخل لقناة الواتساب ديالنا باش تشوف راسك واش ربحتي فالقرعة ولا لا! 👀🎮</p>
+            <a id="waChannelLink" class="btn btn-wa" target="_blank" rel="noopener noreferrer" href="https://whatsapp.com/channel/0029VbEmGDLDeON4wkaBHN0B">دخل لقناة الواتساب باش تشوف واش ربحتي 📲</a>
+          </div>
+          <dl id="ticketSummary" class="summary"></dl>
+          <button type="button" id="newRegBtn" class="btn btn-ghost">سجل لاعب آخر</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="adminView" hidden style="padding-top:28px;">
+      <div id="adminLoginBox" class="panel">
+        <h2 style="margin:0;">لوحة الأدمن — SB Arena</h2>
+        <p style="color:var(--muted);margin:0;">سجل الدخول بحساب Google ديالك باش تشوف كاع المسجلين وتختار الفائزين.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" id="googleLoginBtn" class="btn btn-primary">تسجيل الدخول بحساب Google</button>
+          <button type="button" id="backPublicBtn" class="btn btn-ghost">رجوع للتسجيل</button>
+        </div>
+        <div id="authErr" class="err"></div>
+      </div>
+
+      <div id="adminDash" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <h2 style="margin:0;">المسجلين فالبطولة (<span id="totalCount">0</span>)</h2>
+          <button type="button" id="logoutBtn" class="btn btn-ghost">خروج</button>
+        </div>
+        <div id="playersList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <div id="playerModal" class="modal-bg" hidden>
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="mName" style="margin:0;"></h3>
+        <button type="button" id="mClose" class="btn btn-ghost" style="padding:4px 10px;min-height:34px;">✕</button>
+      </div>
+      <div class="ok-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <strong id="mPhone" dir="ltr"></strong>
+        <a id="mWaChat" class="btn btn-wa" target="_blank" rel="noopener noreferrer" style="min-height:36px;padding:6px 12px;font-size:13px;">راسل فالواتساب</a>
+      </div>
+      <dl id="mDetails" class="summary"></dl>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="mConfirm" class="btn btn-wa">اختيار فالقرعة</button>
+        <button type="button" id="mCancel" class="btn btn-ghost">استبعاد</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+    import { collection, doc, initializeFirestore, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+
+    const cfg = {
+      projectId: "dark-guru-wlhpf",
+      appId: "1:275231571757:web:421940601cb2a57fef1da4",
+      apiKey: "AIzaSyA64zQz6oLIuhoLrcmb9w33xEAsJPhX6OU",
+      authDomain: "dark-guru-wlhpf.firebaseapp.com",
+      firestoreDatabaseId: "ai-studio-b0dd2761-9349-40c3-8874-ec5ef2114873"
+    };
+
+    const app = initializeApp(cfg);
+    const db = initializeFirestore(app, { experimentalForceLongPolling: true }, cfg.firestoreDatabaseId);
+    const auth = getAuth(app);
+    const provider = new GoogleAuthProvider();
+    let selectedGame = 'freefire';
+    let currentModalId = null;
+    let unsubList = null;
+
+    // Single-game selection
+    document.querySelectorAll('.game-btn[data-game]').forEach(btn => {
+      if (btn.disabled) return;
+      btn.addEventListener('click', () => {
+        selectedGame = btn.dataset.game;
+        document.querySelectorAll('.game-btn[data-game]').forEach(b => {
+          const active = b.dataset.game === selectedGame;
+          b.setAttribute('aria-checked', String(active));
+          if (!b.disabled) b.querySelector('.state-txt').textContent = active ? '✓ مختارة' : 'اختار';
+        });
+        document.getElementById('ffFields').hidden = selectedGame !== 'freefire';
+        document.getElementById('pesFields').hidden = selectedGame !== 'pes';
+      });
+    });
+
+    // Registration submit
+    document.getElementById('regForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('formErr');
+      errEl.textContent = '';
+      const fullName = document.getElementById('fullName').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const city = document.getElementById('city').value.trim();
+      const teamName = document.getElementById('teamName').value.trim();
+      const freeFireId = selectedGame === 'freefire' ? document.getElementById('freeFireId').value.trim() : '';
+      const freeFireName = selectedGame === 'freefire' ? document.getElementById('freeFireName').value.trim() : '';
+      const pesId = selectedGame === 'pes' ? document.getElementById('pesId').value.trim() : '';
+
+      if (fullName.length < 2) return errEl.textContent = 'دخل السمية صحيحة.';
+      if (!/^[+0-9\s-]{8,20}$/.test(phone)) return errEl.textContent = 'دخل رقم واتساب صحيح.';
+      if (selectedGame === 'freefire' && freeFireId.length < 5) return errEl.textContent = 'دخل ID ديال Free Fire.';
+      if (selectedGame === 'pes' && pesId.length < 3) return errEl.textContent = 'دخل ID أو اسم الحساب ديال PES.';
+      if (!document.getElementById('accRules').checked || !document.getElementById('accWa').checked) {
+        return errEl.textContent = 'خاصك تعلم على مربعات الموافقة بجوج.';
+      }
+
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let suf = '';
+      for (let i = 0; i < 6; i++) suf += chars[Math.floor(Math.random() * chars.length)];
+      const ticketCode = 'SBA-' + suf;
+      const regId = 'reg_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      try {
+        await setDoc(doc(db, 'registrations', regId), {
+          ticketCode, fullName, phone, city, teamName, games: [selectedGame],
+          freeFireId, freeFireName, pesId, minecraftUsername: '', minecraftPlatform: '',
+          acceptedRules: true, acceptedWhatsapp: true, status: 'pending',
+          createdAt: serverTimestamp(), updatedAt: serverTimestamp()
+        });
+        document.getElementById('regForm').hidden = true;
+        document.getElementById('confirmBox').hidden = false;
+        document.getElementById('ticketSummary').innerHTML = `
+          <dt>كود التذكرة</dt><dd>${ticketCode}</dd>
+          <dt>السمية</dt><dd>${fullName}</dd>
+          <dt>الواتساب</dt><dd dir="ltr">${phone}</dd>
+          <dt>اللعبة</dt><dd>${selectedGame === 'pes' ? 'PES / eFootball' : 'Free Fire'}</dd>
+          <dt>المعرف</dt><dd>${selectedGame === 'pes' ? pesId : freeFireId}</dd>
+        `;
+      } catch (err) {
+        errEl.textContent = 'وقع مشكل فالحفظ، عاود المحاولة.';
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    document.getElementById('newRegBtn').addEventListener('click', () => {
+      document.getElementById('regForm').reset();
+      document.getElementById('regForm').hidden = false;
+      document.getElementById('confirmBox').hidden = true;
+    });
+
+    // Admin View Toggle
+    function setView(isAdminView) {
+      document.getElementById('publicView').hidden = isAdminView;
+      document.getElementById('adminView').hidden = !isAdminView;
+      document.getElementById('toggleAdminBtn').textContent = isAdminView ? 'صفحة التسجيل' : 'لوحة المنظمين';
+    }
+    document.getElementById('toggleAdminBtn').addEventListener('click', () => setView(document.getElementById('adminView').hidden));
+    document.getElementById('backPublicBtn').addEventListener('click', () => setView(false));
+    if (location.hash === '#admin') setView(true);
+
+    document.getElementById('googleLoginBtn').addEventListener('click', async () => {
+      try { await signInWithPopup(auth, provider); } catch (e) { document.getElementById('authErr').textContent = e.message; }
+    });
+    document.getElementById('logoutBtn').addEventListener('click', () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      if (unsubList) { unsubList(); unsubList = null; }
+      const isOwner = user && user.email === 'sohaybyou304@gmail.com';
+      document.getElementById('adminLoginBox').hidden = Boolean(isOwner);
+      document.getElementById('adminDash').hidden = !isOwner;
+      if (!isOwner) return;
+
+      const q = query(collection(db, 'registrations'), orderBy('createdAt', 'desc'), limit(200));
+      unsubList = onSnapshot(q, (snap) => {
+        document.getElementById('totalCount').textContent = String(snap.size);
+        const list = document.getElementById('playersList');
+        list.innerHTML = '';
+        snap.docs.forEach(d => {
+          const r = d.data();
+          const card = document.createElement('div');
+          card.className = 'card-item';
+          card.innerHTML = `
+            <div>
+              <strong>${r.ticketCode} · ${r.fullName}</strong>
+              <div style="font-size:13px;color:var(--muted)">${r.games?.[0] || ''} · <span dir="ltr">${r.phone}</span></div>
+            </div>
+            <span style="font-size:13px;font-weight:700;color:${r.status === 'confirmed' ? 'var(--ok)' : r.status === 'cancelled' ? 'var(--err)' : 'var(--warn)'}">
+              ${r.status === 'confirmed' ? 'مختار فالقرعة' : r.status === 'cancelled' ? 'مستبعد' : 'قيد المراجعة'}
+            </span>`;
+          card.addEventListener('click', () => openModal(d.id, r));
+          list.appendChild(card);
+        });
+      });
+    });
+
+    function openModal(id, r) {
+      currentModalId = id;
+      document.getElementById('mName').textContent = `${r.fullName} (${r.ticketCode})`;
+      document.getElementById('mPhone').textContent = r.phone;
+      const digits = (r.phone || '').replace(/[^0-9]/g, '');
+      const waNum = digits.startsWith('0') && digits.length === 10 ? '212' + digits.slice(1) : digits;
+      document.getElementById('mWaChat').href = `https://wa.me/${waNum}`;
+      document.getElementById('mDetails').innerHTML = `
+        <dt>اللعبة</dt><dd>${r.games?.[0] || ''}</dd>
+        <dt>المعرف</dt><dd>${r.freeFireId || r.pesId || '-'}</dd>
+        <dt>المدينة</dt><dd>${r.city || '-'}</dd>
+        <dt>الفريق</dt><dd>${r.teamName || '-'}</dd>
+      `;
+      document.getElementById('playerModal').hidden = false;
+    }
+
+    document.getElementById('mClose').addEventListener('click', () => document.getElementById('playerModal').hidden = true);
+    document.getElementById('mConfirm').addEventListener('click', async () => {
+      if (!currentModalId) return;
+      await updateDoc(doc(db, 'registrations', currentModalId), { status: 'confirmed', updatedAt: serverTimestamp() });
+      document.getElementById('playerModal').hidden = true;
+    });
+    document.getElementById('mCancel').addEventListener('click', async () => {
+      if (!currentModalId) return;
+      await updateDoc(doc(db, 'registrations', currentModalId), { status: 'cancelled', updatedAt: serverTimestamp() });
+      document.getElementById('playerModal').hidden = true;
+    });
+  </script>
+</body>
+</html>
